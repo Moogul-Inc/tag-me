@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress |
+| Status | Completed |
 | Created | 2026-07-30 |
 | Updated | 2026-07-30 |
 
@@ -193,7 +193,7 @@ provider or ecosystem as the default.
 - [x] `cargo test`, `cargo fmt --check`, and
       `cargo clippy --all-targets -- -D warnings` pass.
 - [x] The crate version and changelog are prepared as `0.2.0`.
-- [ ] The verified implementation is committed, pushed, and represented by a
+- [x] The verified implementation is committed, pushed, and represented by a
       finalized annotated `v0.2.0` tag.
 
 ## Verification
@@ -209,3 +209,16 @@ cargo clippy --all-targets -- -D warnings
 Inspect the final annotated tag and confirm it resolves to the verified release
 commit. Do not push the tag before the release commit and its continuous
 integration checks have succeeded.
+
+## Evidence
+
+- Release commit:
+  `8da85837dc147c811c01273aa85becd55ef89cdc`
+- GitHub Actions CI run:
+  `https://github.com/Moogul-Inc/tag-me/actions/runs/30544962537`
+- Annotated release tag: `v0.2.0`
+- `v0.2.0` resolves to the release commit above with message
+  `Release v0.2.0`.
+- The previously documented `0.1.0` baseline was verified from its exact commit
+  in an isolated worktree and received its missing annotated `v0.1.0` tag before
+  the `v0.2.0` tag was calculated.
