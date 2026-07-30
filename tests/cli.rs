@@ -82,6 +82,181 @@ fn ignores_prerelease_tags_when_finding_the_latest_stable_version() {
     assert!(repository.tag_exists("v0.0.1"));
 }
 
+#[test]
+fn help_names_the_increment_type_without_changing_the_traditional_command() {
+    let output = Command::new(env!("CARGO_BIN_EXE_tag-me"))
+        .arg("--help")
+        .output()
+        .unwrap();
+
+    assert_success(&output);
+    assert!(stdout(&output).contains("<INCREMENT_TYPE>"));
+    assert!(!stdout(&output).contains("<INCREMENT>"));
+}
+
+#[test]
+fn release_runs_the_configured_command_before_creating_the_tag() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["git", "rev-parse", "--is-inside-work-tree"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "minor", &[]);
+
+    assert_success(&output);
+    assert!(stdout(&output).contains("true"));
+    assert!(repository.tag_exists("v0.1.0"));
+}
+
+#[test]
+fn release_provides_the_exact_intent_as_environment_variables() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["env"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "minor", &[]);
+    let stdout = stdout(&output);
+
+    assert_success(&output);
+    assert!(stdout.contains(&format!("TAG_ME_COMMIT_SHA={production_commit}")));
+    assert!(stdout.contains("TAG_ME_VERSION=0.1.0"));
+    assert!(stdout.contains("TAG_ME_TAG=v0.1.0"));
+    assert!(stdout.contains("TAG_ME_INCREMENT_TYPE=minor"));
+}
+
+#[test]
+fn release_executes_arguments_without_shell_interpolation() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["printf", "%s", "$TAG_ME_TAG"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "patch", &[]);
+
+    assert_success(&output);
+    assert!(stdout(&output).contains("$TAG_ME_TAG"));
+}
+
+#[test]
+fn release_failure_leaves_the_commit_untagged() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["git", "not-a-real-command"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "patch", &[]);
+
+    assert_failure_containing(&output, "release command failed");
+    assert!(!repository.tag_exists("v0.0.1"));
+}
+
+#[test]
+fn release_dry_run_does_not_run_the_command_or_create_the_tag() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["touch", "release-command-ran.txt"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "patch", &["--dry-run"]);
+
+    assert_success(&output);
+    assert!(stdout(&output).contains("Dry run"));
+    assert!(stdout(&output).contains("TAG_ME_VERSION=0.0.1"));
+    assert!(!repository.path.join("release-command-ran.txt").exists());
+    assert!(!repository.tag_exists("v0.0.1"));
+}
+
+#[test]
+fn release_requires_a_supported_nonempty_configuration() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+
+    let missing = repository.tag_me_release(&production_commit, "patch", &[]);
+    assert_failure_containing(&missing, ".tag-me.toml");
+
+    repository.write_config("schema_version = 2\n[release]\ncommand = [\"env\"]\n");
+    let unsupported = repository.tag_me_release(&production_commit, "patch", &[]);
+    assert_failure_containing(&unsupported, "unsupported schema_version 2");
+
+    repository.write_config("schema_version = 1\n[release]\ncommand = []\n");
+    let empty = repository.tag_me_release(&production_commit, "patch", &[]);
+    assert_failure_containing(&empty, "release.command must not be empty");
+
+    assert!(!repository.tag_exists("v0.0.1"));
+}
+
+#[test]
+fn release_rechecks_tag_availability_after_the_command_succeeds() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["git", "tag", "v0.0.1"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "patch", &[]);
+
+    assert_failure_containing(&output, "tag v0.0.1 already exists");
+    assert_eq!(
+        repository.git(&["for-each-ref", "refs/tags/v0.0.1", "--format=%(objecttype)"]),
+        "commit"
+    );
+}
+
+#[test]
+fn release_rechecks_worktree_cleanliness_after_the_command_succeeds() {
+    let repository = TestRepository::new();
+    let production_commit = repository.commit("production");
+    repository.write_config(
+        r#"
+schema_version = 1
+
+[release]
+command = ["touch", "release-produced.txt"]
+"#,
+    );
+
+    let output = repository.tag_me_release(&production_commit, "patch", &[]);
+
+    assert_failure_containing(&output, "working tree is not clean");
+    assert!(!repository.tag_exists("v0.0.1"));
+}
+
 struct TestRepository {
     path: PathBuf,
 }
@@ -116,6 +291,21 @@ impl TestRepository {
             .args([commit, increment])
             .output()
             .unwrap()
+    }
+
+    fn tag_me_release(&self, commit: &str, increment_type: &str, extra: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_tag-me"))
+            .current_dir(&self.path)
+            .args(["release", commit, increment_type])
+            .args(extra)
+            .output()
+            .unwrap()
+    }
+
+    fn write_config(&self, contents: &str) {
+        fs::write(self.path.join(".tag-me.toml"), contents.trim_start()).unwrap();
+        self.git_command(&["add", ".tag-me.toml"]);
+        self.git_command(&["commit", "-q", "-m", "configure release"]);
     }
 
     fn tag_exists(&self, tag: &str) -> bool {

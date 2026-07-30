@@ -13,11 +13,25 @@ release tag to the exact commit already proven live.
 - [x] Print the exact push command without pushing.
 - [x] Ship as a dependency-free Rust binary with tests and CI.
 
+## v0.2 — Proven Release Coordination
+
+- [x] Preserve the original tag-only command.
+- [x] Name the semantic-version choice `INCREMENT_TYPE`.
+- [x] Add an optional `release` command that tags only after repository-owned
+      proof succeeds.
+- [x] Load a versioned `.tag-me.toml` with a direct command argument array.
+- [x] Pass the commit, version, tag, and increment type through a stable
+      environment contract.
+- [x] Stream release progress and fail without tagging when the command fails.
+- [x] Recheck repository safety after the release command.
+- [x] Add a mutation-free release dry run.
+- [x] Keep provider, registry, ecosystem, and hosting logic outside the core.
+
 ## Release Preparation
 
 - [ ] Accept an explicit semantic version and reject malformed versions or ranges.
-- [ ] Add a project-level configuration file for tag prefixes, version sources,
-      commands, and message templates.
+- [x] Add a project-level configuration file for release commands.
+- [ ] Configure tag prefixes, version sources, and message templates.
 - [ ] Detect ambiguous version sources and require explicit configuration.
 - [ ] Synchronize npm `package.json` and lockfile versions.
 - [ ] Synchronize Ruby gemspec and version constants.
@@ -29,8 +43,9 @@ release tag to the exact commit already proven live.
 
 ## Verification And Delivery
 
-- [ ] Run configurable preflight commands before changing files or tagging.
-- [ ] Add a dry run showing edits, messages, tag, target commit, and push command.
+- [x] Run a configurable proof command before tagging.
+- [x] Add a release dry run showing the command, environment, tag, target commit,
+      and push command.
 - [ ] Keep the default policy of no automatic push.
 - [ ] Add an explicitly designed and confirmed push mode if real workflows justify it.
 - [ ] Support cryptographically signed tags.

@@ -18,5 +18,16 @@ repository contents.
 
 ## Security Boundaries
 
-`tag-me` invokes the local `git` executable. It does not use the network, push
-tags, manage credentials, or execute project-defined commands in v0.1.
+`tag-me` invokes the local `git` executable. Tag-only mode does not use the
+network, push tags, or manage credentials.
+
+Release mode also executes the program listed in the repository's tracked
+`.tag-me.toml`. That command inherits the current environment and may use the
+network or perform consequential release work. Review the configuration and
+repository-owned release adapter before running it. Keep credentials in the
+platform's normal secret store or credential helper, never in `.tag-me.toml` or
+command arguments.
+
+`tag-me` executes configured programs directly rather than through a shell. It
+does not expand variables, pipes, redirects, or metacharacters from
+configuration. It never pushes the resulting Git tag automatically.

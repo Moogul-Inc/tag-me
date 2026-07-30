@@ -22,6 +22,16 @@ Changes to behavior should start with a failing test. Integration tests create
 isolated temporary Git repositories and must not read or mutate the developer's
 global Git configuration.
 
+Release-mode changes must preserve the boundary between `tag-me` and an adopting
+repository. The core may calculate release identity, execute a configured
+program directly, and decide whether local tagging is safe. Package managers,
+CI providers, registries, clouds, deployment systems, credentials, polling, and
+artifact verification belong in the repository-owned release command.
+
+Configuration changes must remain versioned and fail closed. Never execute a
+configured command through a shell, print inherited secrets, or create a tag
+after an unsuccessful proof command.
+
 ## Pull Requests
 
 - Explain the release problem being solved.

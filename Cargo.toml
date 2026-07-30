@@ -1,6 +1,6 @@
 [package]
 name = "tag-me"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Tag the exact Git commit proven live with the next semantic version."
 license = "MIT"
@@ -10,3 +10,5 @@ keywords = ["git", "release", "semver", "tagging", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+toml = "=1.1.4"
