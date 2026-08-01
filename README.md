@@ -11,6 +11,7 @@
 
 **A release tag should mean “this exact commit was proven live.”**
 
+[Release command](docs/release-command.md) · [Changelog](CHANGELOG.md) ·
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
@@ -62,6 +63,10 @@ Use this mode when the commit has already been proven live outside `tag-me`.
 
 Repositories can configure a command that performs their release and returns
 only after the exact artifact is proven live.
+
+The [release command reference](docs/release-command.md) is the canonical
+contract for configuration, environment variables, lifecycle, failures,
+recovery, and a generic npm/GitHub Actions integration pattern.
 
 Create `.tag-me.toml` in the repository root:
 
@@ -192,6 +197,12 @@ authentication, waiting, and retry behavior.
 
 This boundary lets teams use one trustworthy tagging rule without coupling the
 core to their package manager, CI service, cloud, or deployment system.
+
+## Releases And History
+
+- [Version 0.2.0 release notes](docs/releases/v0.2.0.md)
+- [Changelog](CHANGELOG.md)
+- [Engineering tickets](hub/tickets/00-table-of-contents.md)
 
 ## License
 

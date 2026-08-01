@@ -46,7 +46,7 @@ release tag to the exact commit already proven live.
 - [x] Run a configurable proof command before tagging.
 - [x] Add a release dry run showing the command, environment, tag, target commit,
       and push command.
-- [ ] Keep the default policy of no automatic push.
+- [x] Keep the default policy of no automatic push.
 - [ ] Add an explicitly designed and confirmed push mode if real workflows justify it.
 - [ ] Support cryptographically signed tags.
 - [ ] Publish reproducible binaries for macOS, Linux, and Windows.

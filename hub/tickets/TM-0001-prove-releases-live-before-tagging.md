@@ -222,3 +222,9 @@ integration checks have succeeded.
 - The previously documented `0.1.0` baseline was verified from its exact commit
   in an isolated worktree and received its missing annotated `v0.1.0` tag before
   the `v0.2.0` tag was calculated.
+- The current public contract lives in
+  [`docs/release-command.md`](../../docs/release-command.md), while the README
+  remains the short adoption path.
+- Reproducible GitHub Release copy lives in
+  [`docs/releases/v0.2.0.md`](../../docs/releases/v0.2.0.md) and is published at
+  `https://github.com/Moogul-Inc/tag-me/releases/tag/v0.2.0`.
