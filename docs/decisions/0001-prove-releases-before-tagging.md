@@ -1,10 +1,9 @@
-# TM-0001: Prove Releases Live Before Tagging
+# Decision 0001: Prove Releases Before Tagging
 
 | Field | Value |
 | --- | --- |
-| Status | Completed |
-| Created | 2026-07-30 |
-| Updated | 2026-07-30 |
+| Status | Accepted |
+| Decided | 2026-07-30 |
 
 ## Summary
 
@@ -122,7 +121,7 @@ Keep the executable small and separate responsibilities into focused modules:
 The release coordinator depends on an explicit command-running boundary so unit
 tests can prove behavior without contacting a registry or deployment system.
 Avoid a provider plug-in framework, lifecycle hooks, hidden shell evaluation, or
-configuration fields that are not needed by this ticket.
+configuration fields that are not needed by this decision.
 
 ## Changelog And Feature Tracking
 
@@ -137,7 +136,7 @@ Use `CHANGELOG.md` as the only feature history:
 - Maintain comparison links for every released version.
 
 This backward-compatible feature release is `0.2.0`. Do not claim `1.0.0` or
-`1.1.0` stability as part of this ticket.
+`1.1.0` stability as part of this decision.
 
 ## Test-First Implementation
 
@@ -223,8 +222,8 @@ integration checks have succeeded.
   in an isolated worktree and received its missing annotated `v0.1.0` tag before
   the `v0.2.0` tag was calculated.
 - The current public contract lives in
-  [`docs/release-command.md`](../../docs/release-command.md), while the README
-  remains the short adoption path.
+  [`docs/release-command.md`](../release-command.md), while the README remains
+  the short adoption path.
 - Reproducible GitHub Release copy lives in
-  [`docs/releases/v0.2.0.md`](../../docs/releases/v0.2.0.md) and is published at
+  [`docs/releases/v0.2.0.md`](../releases/v0.2.0.md) and is published at
   `https://github.com/Moogul-Inc/tag-me/releases/tag/v0.2.0`.

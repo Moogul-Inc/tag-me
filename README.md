@@ -11,7 +11,7 @@
 
 **A release tag should mean “this exact commit was proven live.”**
 
-[Release command](docs/release-command.md) · [Changelog](CHANGELOG.md) ·
+[Documentation](docs/README.md) · [Changelog](CHANGELOG.md) ·
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
@@ -202,7 +202,7 @@ core to their package manager, CI service, cloud, or deployment system.
 
 - [Version 0.2.0 release notes](docs/releases/v0.2.0.md)
 - [Changelog](CHANGELOG.md)
-- [Engineering tickets](hub/tickets/00-table-of-contents.md)
+- [Decision records](docs/decisions/0001-prove-releases-before-tagging.md)
 
 ## License
 
